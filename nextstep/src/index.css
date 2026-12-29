@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Baloo 2", "Mukta", system-ui, sans-serif;
-  --font-body: "Mukta", system-ui, sans-serif;
+  --font-display: "Baloo 2", "Baloo Bhai 2", "Baloo Da 2", "Baloo Thambi 2", "Baloo Tammudu 2", system-ui, sans-serif;
+  --font-body: "Mukta", "Mukta Vaani", "Mukta Malar", "Noto Sans Bengali", "Noto Sans Telugu", system-ui, sans-serif;
   --color-paper: #fbf5ea;
   --color-peach: #fbe0cb;
   --color-line: #e5d3bd;
@@ -19,6 +19,10 @@
   html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
   body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.55; }
   h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; }
+  /* Indian scripts have marks above and below the letters, so headings need more room. */
+  html:not(:lang(en)) :is(h1, h2, h3) { line-height: 1.3 !important; }
+  h1, h2, h3, p, li, label, legend { overflow-wrap: break-word; }
+  html:not(:lang(en)) h1 { font-size: clamp(1.9rem, 8.6vw, 3.5rem) !important; }
   button, summary, label:has(input) { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--color-denim); outline-offset: 2px; }
   summary { list-style: none; }

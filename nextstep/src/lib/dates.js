@@ -22,10 +22,11 @@ export function daysBetween(from, to) {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY);
 }
 
-export function formatDate(iso, withYear = false) {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", {
+// Indian languages use full month names, and the same 0-9 digits as the rest of the site.
+export function formatDate(iso, withYear = false, lang = "en") {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(`${lang}-IN-u-nu-latn`, {
     day: "numeric",
-    month: "short",
+    month: lang === "en" ? "short" : "long",
     ...(withYear ? { year: "numeric" } : {}),
     timeZone: "UTC",
   });

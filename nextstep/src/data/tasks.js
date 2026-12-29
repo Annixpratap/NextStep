@@ -16,7 +16,7 @@ export const PHASES = [
 ];
 
 const maps = (what) => (city) => ({
-  label: `${what[0].toUpperCase()}${what.slice(1)} on Google Maps`,
+  label: `${what[0].toUpperCase()}${what.slice(1)} on Google Maps`, // translated by its full text
   url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${what} in ${city.name}, ${city.state}`)}`,
 });
 const link = (label, url) => () => ({ label, url });
@@ -31,7 +31,7 @@ export const TASKS = [
   { id: "school-tc", day: -12, for: ["family"], title: "Get transfer certificates for school children", detail: "Ask for report cards and vaccination records too." },
   { id: "jobs-online", day: -10, for: ["search"], title: "Start applying before you travel", detail: "National Career Service is the government's free job site. Its helpline is 1514.", links: [
     link("National Career Service", "https://www.ncs.gov.in/"),
-    (city) => ({ label: `Naukri: jobs in ${city.name}`, url: `https://www.naukri.com/jobs-in-${slug(city.name)}` }),
+    (city) => ({ label: "Naukri: jobs in {city}",  url: `https://www.naukri.com/jobs-in-${slug(city.name)}` }),
     link("Apna", "https://www.apna.co/"),
   ] },
   { id: "first-stay", day: -7, title: "Book a place for the first few nights", detail: "Pick one near work or college. Look for a long-term room once you are there.", links: [maps("PG and hostels")] },

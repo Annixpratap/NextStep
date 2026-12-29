@@ -1,13 +1,14 @@
 import { Check, ChevronDown, CircleHelp, ExternalLink, X } from "lucide-react";
 import { TOPICS } from "../data/schemes.js";
-import { formatDate } from "../lib/dates.js";
+import { useLanguage } from "../i18n/language.js";
 import { isStale } from "../lib/eligibility.js";
 
 function Reasons({ items, Icon, color }) {
-  return items.map((text) => (
+  const { t } = useLanguage();
+  return items.map(({ text, vars }) => (
     <li key={text} className="flex gap-2">
       <Icon size={19} className={`mt-1 shrink-0 ${color}`} aria-hidden="true" />
-      <span>{text}</span>
+      <span>{t(text, vars)}</span>
     </li>
   ));
 }
@@ -20,18 +21,19 @@ const Part = ({ title, children }) => (
 );
 
 export default function SchemeCard({ result, open, onToggle }) {
+  const { t, date } = useLanguage();
   const { scheme, fits, open: unknown, blocked, status } = result;
   return (
-    <li id={`scheme-${scheme.id}`} className="scroll-mt-24 rounded-2xl border border-line bg-white">
+    <li id={`scheme-${scheme.id}`} className="scroll-mt-4 rounded-2xl border border-line bg-white">
       <h3>
         <button
           type="button" aria-expanded={open} aria-controls={`body-${scheme.id}`} onClick={onToggle}
           className="flex w-full items-start justify-between gap-3 rounded-2xl p-4 text-left sm:p-5"
         >
           <span>
-            <span className="block font-body text-sm font-normal text-soft">{TOPICS[scheme.topic]}</span>
-            <span className="block text-xl font-semibold">{scheme.name}</span>
-            <span className="block font-body text-base font-normal text-soft">{scheme.short}</span>
+            <span className="block font-body text-sm font-normal text-soft">{t(TOPICS[scheme.topic])}</span>
+            <span className="block text-xl font-semibold">{t(scheme.name)}</span>
+            <span className="block font-body text-base font-normal text-soft">{t(scheme.short)}</span>
           </span>
           <ChevronDown className={`mt-1 shrink-0 text-rust transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
         </button>
@@ -43,32 +45,32 @@ export default function SchemeCard({ result, open, onToggle }) {
       )}
       {open && (
         <div id={`body-${scheme.id}`} className="space-y-5 border-t border-line p-4 sm:p-5">
-          <p>{scheme.about}</p>
+          <p>{t(scheme.about)}</p>
           <ul className="space-y-1">
             <Reasons items={fits} Icon={Check} color="text-leaf" />
             <Reasons items={unknown} Icon={CircleHelp} color="text-denim" />
             <Reasons items={blocked} Icon={X} color="text-rust" />
           </ul>
-          <Part title="Also check">
-            <ul className="list-disc pl-5">{scheme.alsoCheck.map((t) => <li key={t}>{t}</li>)}</ul>
+          <Part title={t("Also check")}>
+            <ul className="list-disc pl-5">{scheme.alsoCheck.map((s) => <li key={s}>{t(s)}</li>)}</ul>
           </Part>
           <div className="grid gap-5 sm:grid-cols-2">
-            <Part title="How to apply"><p>{scheme.how}</p></Part>
-            <Part title="Keep ready">
-              <ul className="list-disc pl-5">{scheme.bring.map((t) => <li key={t}>{t}</li>)}</ul>
+            <Part title={t("How to apply")}><p>{t(scheme.how)}</p></Part>
+            <Part title={t("Keep ready")}>
+              <ul className="list-disc pl-5">{scheme.bring.map((s) => <li key={s}>{t(s)}</li>)}</ul>
             </Part>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <a className="btn" href={scheme.link.url} target="_blank" rel="noreferrer">
-              {scheme.link.label} <ExternalLink size={17} aria-hidden="true" />
+              {t(scheme.link.label)} <ExternalLink size={17} aria-hidden="true" />
             </a>
             <p className="text-soft">
-              Rules last checked {formatDate(scheme.checked, true)}.{" "}
-              <a className="link" href={scheme.source.url} target="_blank" rel="noreferrer">{scheme.source.label}</a>
+              {t("Rules last checked {date}.", { date: date(scheme.checked, true) })}{" "}
+              <a className="link" href={scheme.source.url} target="_blank" rel="noreferrer">{t(scheme.source.label)}</a>
             </p>
           </div>
           {isStale(scheme) && (
-            <p className="rounded-lg bg-peach p-3">We checked this more than 6 months ago. The rules may have changed, so read the official page first.</p>
+            <p className="rounded-lg bg-peach p-3">{t("We checked this more than 6 months ago. The rules may have changed, so read the official page first.")}</p>
           )}
         </div>
       )}

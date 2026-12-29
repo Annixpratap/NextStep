@@ -3,6 +3,9 @@ import { CITIES } from "../data/cities.js";
 import { cleanAnswers, QUESTIONS, visibleQuestions } from "../data/questions.js";
 import { SCHEMES, TOPICS } from "../data/schemes.js";
 import { TASKS } from "../data/tasks.js";
+import { allPlaces, allText } from "../i18n/collect.js";
+import { fill, LANGUAGES, loadWords, pickLanguage } from "../i18n/language.js";
+import { findCity } from "./cities.js";
 import { addDays, daysBetween, isISODate } from "./dates.js";
 import { checkAll, checkScheme, isStale } from "./eligibility.js";
 import { buildCalendar, buildTasks, cleanPlan, groupByPhase } from "./plan.js";
@@ -181,5 +184,43 @@ describe("plan", () => {
   it("has no repeated city", () => {
     const keys = CITIES.map((c) => `${c.name}|${c.state}`);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+});
+
+describe("languages", () => {
+  const text = allText();
+  const places = allPlaces();
+  const codes = Object.keys(LANGUAGES).filter((code) => code !== "en");
+  const slots = (s) => (s.match(/\{\w+\}/g) ?? []).sort();
+  const numbers = (s) => (s.match(/\d[\d,.]*\d|\d/g) ?? []).sort();
+
+  it.each(codes)("%s has every text and place, with the same numbers and blanks", async (code) => {
+    const words = await loadWords(code);
+    for (const s of text) {
+      expect(words.text[s], s).toBeTruthy();
+      expect(slots(words.text[s]), s).toEqual(slots(s));
+      expect(numbers(words.text[s]), s).toEqual(numbers(s));
+    }
+    for (const place of places) expect(words.cities[place], place).toBeTruthy();
+    expect(Object.keys(words.text).filter((key) => !text.includes(key))).toEqual([]);
+  });
+  it.each(codes)("%s finds a city typed in its own script", async (code) => {
+    const { cities } = await loadWords(code);
+    expect(findCity(cities.Pune, cities)).toEqual({ name: "Pune", state: "Maharashtra" });
+    expect(findCity(`${cities.Udaipur}, ${cities.Rajasthan}`, cities)).toEqual({ name: "Udaipur", state: "Rajasthan" });
+  });
+  it("keeps unlisted towns and asks nothing of repeated names", () => {
+    expect(findCity("pune")).toEqual({ name: "Pune", state: "Maharashtra" });
+    expect(findCity("Bhuj, Gujarat")).toEqual({ name: "Bhuj", state: "Gujarat" });
+    expect(findCity("Udaipur")).toEqual({ name: "Udaipur", state: "India" });
+  });
+  it("picks the address first, then the saved choice, then the browser", () => {
+    expect(pickLanguage({ search: "?lang=ta", saved: "hi", browser: ["en-IN"] })).toBe("ta");
+    expect(pickLanguage({ search: "?lang=xx", saved: "hi" })).toBe("hi");
+    expect(pickLanguage({ saved: "toString", browser: ["fr-FR", "mr-IN", "en"] })).toBe("mr");
+    expect(pickLanguage({ browser: ["fr"] })).toBe("en");
+  });
+  it("fills blanks", () => {
+    expect(fill("{n} of {total}, {x}", { n: 0, total: 3 })).toBe("0 of 3, {x}");
   });
 });

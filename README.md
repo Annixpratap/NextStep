@@ -1,6 +1,8 @@
 # NextStep
 
-A free planner for people moving to a new city in India. No sign-up.
+A free planner for people moving to a new city in India. No sign-up. In English, Hindi, Bengali, Marathi, Gujarati, Tamil and Telugu.
+
+**[Open NextStep](https://next-step-theta.vercel.app)**
 
 ![NextStep home page](docs/home.png)
 
@@ -38,6 +40,16 @@ Scheme rules change. They are all in [`nextstep/src/data/schemes.js`](nextstep/s
 After 180 days without a check, the site warns visitors that the rules may have changed.
 
 Other data files: `tasks.js` (checklist), `questions.js` (questions) and `cities.js` (city suggestions).
+
+## Languages
+
+Pick a language from the menu in the header, or link straight to one with `?lang=hi` (`bn`, `mr`, `gu`, `ta`, `te`). A language and its fonts download only when chosen.
+
+The English text is the key, and each file in [`nextstep/src/i18n`](nextstep/src/i18n) holds one translation. `npm test` fails if a text is missing in any language, or if a number or a blank like `{city}` does not match.
+
+Corrections from native speakers are welcome. Edit the text on the right-hand side in the language's file.
+
+To add a language, copy `hi.js`, add its fonts in `i18n/fonts`, and list it in `i18n/language.js`.
 
 ## The first version
 

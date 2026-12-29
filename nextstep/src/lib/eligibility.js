@@ -13,9 +13,9 @@ export function checkScheme(scheme, answers, today = todayISO()) {
   return {
     scheme,
     status,
-    fits: results.filter((r) => r.ok === true).map((r) => r.text),
-    open: open.map((r) => r.text),
-    blocked: blocked.map((r) => r.text),
+    fits: results.filter((r) => r.ok === true),
+    open,
+    blocked,
   };
 }
 

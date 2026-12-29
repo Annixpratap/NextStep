@@ -1,8 +1,10 @@
 import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { TITLES } from "./data/text.js";
 import Footer from "./components/Footer.jsx";
 import Header from "./components/Header.jsx";
 import Home from "./pages/Home.jsx";
+import { useLanguage } from "./i18n/language.js";
 import NotFound from "./pages/NotFound.jsx";
 import Plan from "./pages/Plan.jsx";
 import Schemes from "./pages/Schemes.jsx";
@@ -20,23 +22,20 @@ const MOVED = {
   "/forgotPassword": "/",
 };
 
-const TITLES = {
-  "/": "NextStep: plan your move to a new city in India",
-  "/schemes": "Government schemes that may fit you | NextStep",
-  "/plan": "Your moving checklist | NextStep",
-};
-
 export default function App() {
   const { pathname } = useLocation();
+  const { t } = useLanguage();
   useEffect(() => {
-    document.title = TITLES[pathname] ?? "NextStep";
+    document.title = t(TITLES[pathname] ?? "NextStep");
+  }, [pathname, t]);
+  useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
 
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">
-        Skip to content
+        {t("Skip to content")}
       </a>
       <Header />
       <main id="main" className="flex-1">

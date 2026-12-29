@@ -9,20 +9,21 @@
 const CHECKED = "2026-12-30";
 const pib = (id) => `https://www.pib.gov.in/PressReleasePage.aspx?PRID=${id}`;
 
-const yes = (text) => ({ ok: true, text });
-const no = (text) => ({ ok: false, text });
-const ask = (text) => ({ ok: null, text });
+// Text with a changing part uses {name}, filled from `vars`, so it can be translated.
+const yes = (text, vars) => ({ ok: true, text, vars });
+const no = (text, vars) => ({ ok: false, text, vars });
+const ask = (text, vars) => ({ ok: null, text, vars });
 
 const ageBetween = (min, max) => (a) => {
   if (a.age == null) return ask("Add your age");
   return a.age >= min && a.age <= max
-    ? yes(`You are between ${min} and ${max}`)
-    : no(`It is for people aged ${min} to ${max}`);
+    ? yes("You are between {min} and {max}", { min, max })
+    : no("It is for people aged {min} to {max}", { min, max });
 };
 
 const ageFrom = (min) => (a) => {
   if (a.age == null) return ask("Add your age");
-  return a.age >= min ? yes(`You are ${min} or older`) : no(`You need to be ${min} or older`);
+  return a.age >= min ? yes("You are {min} or older", { min }) : no("You need to be {min} or older", { min });
 };
 
 const hasBank = (a) => {
@@ -43,12 +44,11 @@ const noGovtJob = (a) => {
     : no("It is not open when a family member has a permanent government job");
 };
 
-const lakh = (n) => `₹${n / 100000} lakh`;
 const familyIncomeUpTo = (limit) => (a) => {
   if (!a.familyIncome) return ask("Add your family's yearly income");
   return a.familyIncome !== "above" && Number(a.familyIncome) <= limit
-    ? yes(`Your family earns ${lakh(limit)} a year or less`)
-    : no(`It is for families earning up to ${lakh(limit)} a year`);
+    ? yes("Your family earns ₹{n} lakh a year or less", { n: limit / 100000 })
+    : no("It is for families earning up to ₹{n} lakh a year", { n: limit / 100000 });
 };
 
 const UNORGANISED = ["informal", "vendor", "artisan", "business"];
@@ -92,7 +92,7 @@ export const SCHEMES = [
     rules: [
       (a, today) => {
         if (!a.pf) return ask("Tell us if you have a PF account");
-        if (a.pf === "first") return yes("This is your first PF job and you joined after 1 August 2025");
+        if (a.pf === "first") return yes("This is your first PF job and you joined on or after 1 August 2025");
         if (a.pf !== "never") return no("It is only for a first PF job that began on or after 1 August 2025");
         return today <= PMVBRY_LAST_JOINING
           ? ask("You have never had PF. It can fit if you join your first PF job by 31 July 2027")
@@ -126,8 +126,8 @@ export const SCHEMES = [
     rules: [
       (a) => {
         if (a.age == null) return ask("Add your age");
-        if (a.age < 16) return no("You need to be 16 or older");
-        return a.age <= 59 ? yes("You are between 16 and 59") : ask("Government pages differ on ages above 59. Check on the portal");
+        if (a.age < 16) return no("You need to be {min} or older", { min: 16 });
+        return a.age <= 59 ? yes("You are between {min} and {max}", { min: 16, max: 59 }) : ask("Government pages differ on ages above 59. Check on the portal");
       },
       unorganisedWorker,
       notInPf,
@@ -203,7 +203,7 @@ export const SCHEMES = [
     rules: [
       (a) => {
         if (a.age == null) return ask("Add your age");
-        if (a.age >= 15 && a.age <= 45) return yes("You are between 15 and 45");
+        if (a.age >= 15 && a.age <= 45) return yes("You are between {min} and {max}", { min: 15, max: 45 });
         return a.age > 45 && a.age <= 59
           ? yes("Up to age 59, you can get skills you already have certified")
           : no("Courses are for ages 15 to 45, and skill certificates for ages 18 to 59");
@@ -382,7 +382,7 @@ export const SCHEMES = [
     name: "PM Vidyalaxmi education loan",
     short: "Education loan with nothing to pledge",
     about:
-      "Loans for students who got into a listed good college on merit. No guarantor is needed. Families earning up to ₹8 lakh a year also get 3% off the interest on loans up to ₹10 lakh, during the course and for one year after.",
+      "Loans for students who got into a listed good college on merit. No guarantor is needed. Families earning up to ₹8 lakh a year also get 3% off the interest rate on loans up to ₹10 lakh, during the course and for one year after.",
     rules: [
       (a) => {
         if (!a.study) return ask("Tell us about your studies");
