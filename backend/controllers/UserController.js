@@ -326,8 +326,8 @@ exports.forgotPassword = async (req, res) => {
     /* your SMTP config */
     service: "gmail",
     auth: {
-      user: "aarushigoel2003@gmail.com",
-      pass: "bbekkcyixuuyvgpp",
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS,
     },
   });
 
