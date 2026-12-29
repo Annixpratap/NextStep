@@ -49,7 +49,7 @@ export default function Header() {
           <span className="hidden sm:inline">{LANGUAGES[lang]}</span>
           <ChevronDown size={16} className="hidden text-soft sm:block" aria-hidden="true" />
           <span className="sr-only">{t("Language")}</span>
-          <select className="language-menu absolute inset-0 w-full cursor-pointer opacity-0" value={lang} onChange={(e) => setLang(e.target.value)}>
+          <select className="language-menu absolute -inset-px w-[calc(100%+2px)] cursor-pointer opacity-0" value={lang} onChange={(e) => setLang(e.target.value)}>
             {Object.entries(LANGUAGES).map(([code, name]) => <option key={code} value={code} lang={code}>{name}</option>)}
           </select>
         </label>
