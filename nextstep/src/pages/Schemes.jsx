@@ -88,6 +88,12 @@ export default function Schemes() {
   const inTopic = (r) => topic === "all" || r.scheme.topic === topic;
   const set = (id, value) => setAnswers(cleanAnswers({ ...answers, [id]: value }));
 
+  async function goToResults() {
+    await document.fonts.ready; // Fonts change the page height, so scrolling earlier would miss.
+    heading.current?.scrollIntoView();
+    heading.current?.focus({ preventScroll: true });
+  }
+
   function clear() {
     setAnswers({});
     setFormKey((k) => k + 1);
@@ -167,7 +173,7 @@ export default function Schemes() {
 
       {answered > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white p-3 lg:hidden">
-          <button type="button" className="btn w-full" onClick={() => { heading.current?.scrollIntoView(); heading.current?.focus({ preventScroll: true }); }}>
+          <button type="button" className="btn w-full" onClick={goToResults}>
             {t("{n} may fit you", { n: groups.match.length })} <ArrowDown size={18} aria-hidden="true" />
           </button>
         </div>
